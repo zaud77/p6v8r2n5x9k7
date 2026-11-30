@@ -1,0 +1,52 @@
+name: 6.18.21 AOSP GKI
+run-name: 6.18.21 AOSP GKI
+'on':
+  workflow_dispatch:
+    inputs:
+      validation_only:
+        description: Compile and verify without delivering a private ZIP
+        type: boolean
+        default: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+    - name: Check private delivery configuration
+      if: ${{ !inputs.validation_only }}
+      shell: bash
+      env:
+        BUILD_DIAGNOSTICS_TOKEN: ${{ secrets.BUILD_DIAGNOSTICS_TOKEN }}
+      run: test -n "$BUILD_DIAGNOSTICS_TOKEN" || { echo "Private delivery access is not configured"; exit 1; }
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      with:
+        persist-credentials: false
+    - uses: ./.github/actions/private-inputs
+      with:
+        repository: ${{ secrets.SOURCE_REPOSITORY }}
+        revision: ${{ secrets.SOURCE_REVISION }}
+        key: ${{ secrets.SOURCE_READ_KEY }}
+        submodules: 'false'
+        dependency-keys: '{}'
+        privacy-key: ${{ secrets.BUILD_PRIVACY_KEY }}
+    - name: Run private build pipeline
+      id: pipeline
+      uses: ./ci/actions/build_aosp_6.18.21_gki/build
+      with:
+        validation_only: ${{ inputs.validation_only }}
+        artifact_token: ${{ secrets.BUILD_DIAGNOSTICS_TOKEN }}
+    - name: Save private encrypted build diagnostics
+      if: ${{ always() && steps.pipeline.outcome != 'skipped' && !inputs.validation_only }}
+      shell: bash
+      run: python3 "$GITHUB_WORKSPACE/ci/run_pipeline_step.py" --publish-diagnostics
+      env:
+        DIAGNOSTICS_REPOSITORY: ${{ secrets.SOURCE_REPOSITORY }}
+        BUILD_DIAGNOSTICS_TOKEN: ${{ secrets.BUILD_DIAGNOSTICS_TOKEN }}
+        DIAGNOSTICS_JOB_INDEX: ${{ strategy.job-index || 0 }}
+    - name: Clear dependency access
+      if: ${{ always() }}
+      uses: ./.github/actions/dependency-access
+      with:
+        cleanup: 'true'
