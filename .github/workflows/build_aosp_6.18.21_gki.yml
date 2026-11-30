@@ -7,6 +7,22 @@ run-name: 6.18.21 AOSP GKI
         description: Compile and verify without delivering a private ZIP
         type: boolean
         default: false
+      cache_refresh:
+        description: Refresh the build cache after this build
+        type: boolean
+        default: false
+      fast_build:
+        description: Build the kernel target without generating the full distribution
+        type: boolean
+        default: true
+      ntsync_enable:
+        description: Enable Windows NT synchronization primitives
+        type: boolean
+        default: false
+      better_net:
+        description: Enable IP sets, IPv6 NAT and additional queue disciplines
+        type: boolean
+        default: false
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -35,6 +51,10 @@ jobs:
       uses: ./ci/actions/build_aosp_6.18.21_gki/build
       with:
         validation_only: ${{ inputs.validation_only }}
+        cache_refresh: ${{ inputs.cache_refresh }}
+        fast_build: ${{ inputs.fast_build }}
+        ntsync_enable: ${{ inputs.ntsync_enable }}
+        better_net: ${{ inputs.better_net }}
         artifact_token: ${{ secrets.BUILD_DIAGNOSTICS_TOKEN }}
     - name: Save private encrypted build diagnostics
       if: ${{ always() && steps.pipeline.outcome != 'skipped' && !inputs.validation_only }}
