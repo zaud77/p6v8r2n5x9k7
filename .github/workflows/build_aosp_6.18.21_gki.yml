@@ -6,7 +6,7 @@ run-name: 6.18.21 AOSP GKI
       validation_only:
         description: Compile and verify without delivering a private ZIP
         type: boolean
-        default: true
+        default: false
 jobs:
   build:
     runs-on: ubuntu-latest
