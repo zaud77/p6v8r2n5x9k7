@@ -13,9 +13,6 @@ inputs:
   privacy-key:
     required: true
     description: Build data encryption key
-  dependency-keys:
-    required: true
-    description: Read-only dependency access
   submodules:
     required: false
     default: 'false'
@@ -63,11 +60,6 @@ runs:
         fetch-depth: 1
         show-progress: false
         submodules: ${{ inputs.submodules }}
-    - name: Configure dependency access
-      if: ${{ inputs.dependency-keys != '{}' || !contains(github.workflow_ref, '/.github/workflows/build-diagnostics.yml@') }}
-      uses: ./.github/actions/dependency-access
-      with:
-        keys: ${{ inputs.dependency-keys }}
     - name: Restore build workspace
       shell: bash
       env:

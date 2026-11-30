@@ -29,7 +29,6 @@ jobs:
         revision: ${{ secrets.SOURCE_REVISION }}
         key: ${{ secrets.SOURCE_READ_KEY }}
         submodules: 'false'
-        dependency-keys: '{}'
         privacy-key: ${{ secrets.BUILD_PRIVACY_KEY }}
     - name: Run private build pipeline
       id: pipeline
@@ -45,8 +44,3 @@ jobs:
         DIAGNOSTICS_REPOSITORY: ${{ secrets.SOURCE_REPOSITORY }}
         BUILD_DIAGNOSTICS_TOKEN: ${{ secrets.BUILD_DIAGNOSTICS_TOKEN }}
         DIAGNOSTICS_JOB_INDEX: ${{ strategy.job-index || 0 }}
-    - name: Clear dependency access
-      if: ${{ always() }}
-      uses: ./.github/actions/dependency-access
-      with:
-        cleanup: 'true'
