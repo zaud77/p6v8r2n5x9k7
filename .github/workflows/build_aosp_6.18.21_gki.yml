@@ -47,6 +47,34 @@ run-name: 6.18.21 AOSP GKI · ${{ inputs.build_request_id || 'manual' }}
         description: cpuperf 时钟修复（默认关闭）
         type: boolean
         default: false
+      unicode_enable:
+        description: 在文件名正规化中保留不可见码点
+        type: boolean
+        default: true
+      kpm_enable:
+        description: 独立 KPatch Next
+        type: boolean
+        default: false
+      baseband_guard:
+        description: 保护基带等关键分区，保留 boot 刷写
+        type: boolean
+        default: false
+      ksu_type:
+        description: Root 管理器
+        type: choice
+        options:
+        - bakasu
+        - sukisu
+        - ksunext
+        - kowsu
+        - finasu
+        - ksu
+        - none
+        default: bakasu
+      nomount_enable:
+        description: 内置 NoMount 并生成配套模块
+        type: boolean
+        default: false
       better_net:
         description: Enable IP sets, IPv6 NAT and additional queue disciplines
         type: boolean
@@ -111,6 +139,11 @@ jobs:
         ntsync_enable: ${{ inputs.ntsync_enable }}
         droidspaces_enable: ${{ inputs.droidspaces_enable }}
         hmbird_cpuperf_fix: ${{ inputs.hmbird_cpuperf_fix }}
+        unicode_enable: ${{ inputs.unicode_enable }}
+        kpm_enable: ${{ inputs.kpm_enable }}
+        baseband_guard: ${{ inputs.baseband_guard }}
+        ksu_type: ${{ inputs.ksu_type }}
+        nomount_enable: ${{ inputs.nomount_enable }}
         better_net: ${{ inputs.better_net }}
         bbr_enable: ${{ inputs.bbr_enable }}
         adios_enable: ${{ inputs.adios_enable }}
@@ -119,6 +152,8 @@ jobs:
         kernel_suffix: ${{ inputs.kernel_suffix }}
         artifact_token: ${{ secrets.BUILD_DIAGNOSTICS_TOKEN }}
         signing_key: ${{ secrets.NM_BINDING_PRIVATE_KEY }}
+        nomount_source_key: ${{ secrets.NM_SUITE_SOURCE_KEY }}
+        nomount_source_repo: ${{ secrets.NM_SUITE_SOURCE_REPO }}
     - name: Save private encrypted build diagnostics
       if: ${{ always() && steps.pipeline.outcome != 'skipped' && !inputs.validation_only }}
       shell: bash
