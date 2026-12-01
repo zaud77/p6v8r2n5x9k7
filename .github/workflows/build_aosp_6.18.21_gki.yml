@@ -75,6 +75,41 @@ run-name: 6.18.21 AOSP GKI · ${{ inputs.build_request_id || 'manual' }}
         description: 内置 NoMount 并生成配套模块
         type: boolean
         default: false
+      susfs_enable:
+        description: SUSFS（与 NoMount 互斥）
+        type: boolean
+        default: false
+      zram_default_algorithm:
+        description: 默认 ZRAM 算法
+        type: choice
+        options:
+        - default
+        - lzo-rle
+        - lzo
+        - lz4
+        default: default
+      zram_size_gib:
+        description: ZRAM 大小（GiB）
+        type: choice
+        options:
+        - default
+        - '4'
+        - '6'
+        - '8'
+        - '10'
+        - '12'
+        - '16'
+        - '24'
+        - '32'
+        default: default
+      zram_writeback_enable:
+        description: 原厂 ZRAM 独立回写
+        type: boolean
+        default: false
+      lz4_enable:
+        description: LZ4 1.11.1 与原生 Zstd 1.5.7
+        type: boolean
+        default: true
       better_net:
         description: Enable IP sets, IPv6 NAT and additional queue disciplines
         type: boolean
@@ -144,6 +179,11 @@ jobs:
         baseband_guard: ${{ inputs.baseband_guard }}
         ksu_type: ${{ inputs.ksu_type }}
         nomount_enable: ${{ inputs.nomount_enable }}
+        susfs_enable: ${{ inputs.susfs_enable }}
+        zram_default_algorithm: ${{ inputs.zram_default_algorithm }}
+        zram_size_gib: ${{ inputs.zram_size_gib }}
+        zram_writeback_enable: ${{ inputs.zram_writeback_enable }}
+        lz4_enable: ${{ inputs.lz4_enable }}
         better_net: ${{ inputs.better_net }}
         bbr_enable: ${{ inputs.bbr_enable }}
         adios_enable: ${{ inputs.adios_enable }}
