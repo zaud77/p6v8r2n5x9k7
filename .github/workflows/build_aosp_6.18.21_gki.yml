@@ -4,79 +4,28 @@ run-name: 6.18.21 AOSP GKI · ${{ inputs.build_request_id || 'manual' }}
   workflow_dispatch:
     inputs:
       build_request_id:
-        description: 构建关联标识
+        description: 构建关联标识（手动构建保持默认）
         type: string
         default: manual
       device_serial:
-        description: 目标设备序列号（可刷包必填）
+        description: 绑定设备序列号（必填，写入内核并在启动后校验）
         type: string
+        required: true
         default: ''
-      zram_writeback_enable:
-        description: 独立回写
+      self_config:
+        description: 自用配置
         type: boolean
-        default: false
+        default: true
       hmbird_cpuperf_fix:
         description: cpuperf时钟修复（默认关闭）
         type: boolean
         default: false
-      ntsync_enable:
-        description: NTSYNC（与 DroidSpaces 互斥）
+      zram_writeback_enable:
+        description: 独立回写
         type: boolean
         default: false
-      susfs_enable:
-        description: SUSFS（与 NoMount 互斥）
-        type: boolean
-        default: false
-      nomount_enable:
-        description: NoMount（与 SUSFS 互斥）
-        type: boolean
-        default: false
-      kpm_enable:
-        description: 独立 KPatch Next
-        type: boolean
-        default: false
-      lz4_enable:
-        description: LZ4 + Zstd（LZ4 1.11.1，原生 Zstd 1.5.7）
-        type: boolean
-        default: true
-      unicode_enable:
-        description: Unicode 修复
-        type: boolean
-        default: true
-      better_net:
-        description: 网络增强
-        type: boolean
-        default: true
-      adios_enable:
-        description: ADIOS
-        type: boolean
-        default: true
-      rekernel_enable:
-        description: Re-Kernel
-        type: boolean
-        default: true
-      baseband_guard:
-        description: 基带保护
-        type: boolean
-        default: false
-      self_config:
-        description: 自用配置
-        type: boolean
-        default: false
-      ksu_type:
-        description: Root 管理器
-        type: choice
-        options:
-        - bakasu
-        - sukisu
-        - ksunext
-        - kowsu
-        - finasu
-        - ksu
-        - none
-        default: bakasu
       zram_default_algorithm:
-        description: 默认 ZRAM
+        description: 默认 ZRAM 算法（default 保持系统默认）
         type: choice
         options:
         - default
@@ -98,8 +47,40 @@ run-name: 6.18.21 AOSP GKI · ${{ inputs.build_request_id || 'manual' }}
         - '24'
         - '32'
         default: default
+      ksu_type:
+        description: Root 管理器
+        type: choice
+        options:
+        - bakasu
+        - sukisu
+        - ksunext
+        - kowsu
+        - finasu
+        - ksu
+        - none
+        default: bakasu
+      susfs_enable:
+        description: 是否开启SUSFS（与 NoMount 互斥，只能二选一）
+        type: boolean
+        default: false
+      nomount_enable:
+        description: 是否集成 NoMount（与 SUSFS 互斥；启用前必须取消 SUSFS）
+        type: boolean
+        default: false
+      kpm_enable:
+        description: 独立 KPatch Next
+        type: boolean
+        default: false
+      lz4_enable:
+        description: LZ4 + Zstd（LZ4 1.11.1，原生 Zstd 1.5.7）
+        type: boolean
+        default: true
+      unicode_enable:
+        description: 是否添加Unicode不可见字码点绕过读取漏洞修复？
+        type: boolean
+        default: true
       bbr_enable:
-        description: BBR3（包含 TCP Brutal 2.0.1）
+        description: BBR3 拥塞控制：false 关闭，true 加入算法，default 加入并设为默认；包含 TCP Brutal 2.0.1
         type: choice
         options:
         - 'false'
@@ -107,33 +88,45 @@ run-name: 6.18.21 AOSP GKI · ${{ inputs.build_request_id || 'manual' }}
         - default
         default: default
       droidspaces_enable:
-        description: Droidspaces（与 NTSYNC 互斥）
+        description: 是否启用Droidspaces容器支持(轻量化的完整Linux容器支持;false关闭,standard开启容器,extend开启更多测试支持项)
         type: choice
         options:
         - 'false'
         - standard
         - extend
         default: 'false'
-      blacklist_modules:
-        description: 内核模块加载黑名单（逗号分隔）
-        type: string
-        default: oplus_secure_guard_new
-      build_date:
-        description: 自定义构建时间（英文 UTC 格式）
-        type: string
-        default: Tue Sep 15 23:47:17 UTC 2026
+      ntsync_enable:
+        description: 启用 NTSYNC 驱动（与 DroidSpaces 互斥，默认关闭）
+        type: boolean
+        default: false
+      better_net:
+        description: 网络增强：IPSet、IPv6 NAT、FQ / FQ-CoDel / CAKE / PIE 支持，保留系统默认队列
+        type: boolean
+        default: true
+      adios_enable:
+        description: 是否启用ADIOS IO调度器支持(提升IO读写性能)
+        type: boolean
+        default: true
+      rekernel_enable:
+        description: 是否启用Re-Kernel支持(与Freezer/NoActive等软件配合, 提升应用冻结能力)
+        type: boolean
+        default: true
+      baseband_guard:
+        description: 基带保护
+        type: boolean
+        default: false
       kernel_suffix:
         description: 内核后缀（保留 Android 17 KMI 5 的提交与 -4k）
         type: string
         default: android17-5-g7fcbffcad3e1-ab16353812-4k
-      fast_build:
-        description: 快速构建
-        type: boolean
-        default: true
-      validation_only:
-        description: 仅验证编译
-        type: boolean
-        default: false
+      build_date:
+        description: 自定义构建时间（英文 UTC 格式）
+        type: string
+        default: Tue Sep 15 23:47:17 UTC 2026
+      blacklist_modules:
+        description: 内核模块加载黑名单(逗号分隔;默认屏蔽oplus_secure_guard_new)
+        type: string
+        default: oplus_secure_guard_new
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -142,7 +135,6 @@ jobs:
       contents: read
     steps:
     - name: Check private delivery configuration
-      if: ${{ !inputs.validation_only }}
       shell: bash
       env:
         BUILD_DIAGNOSTICS_TOKEN: ${{ secrets.BUILD_DIAGNOSTICS_TOKEN }}
@@ -158,7 +150,6 @@ jobs:
         submodules: 'false'
         privacy-key: ${{ secrets.BUILD_PRIVACY_KEY }}
     - name: Verify private delivery
-      if: ${{ !inputs.validation_only }}
       shell: bash
       env:
         DIAGNOSTICS_REPOSITORY: ${{ secrets.SOURCE_REPOSITORY }}
@@ -169,29 +160,27 @@ jobs:
       uses: ./ci/actions/build_aosp_6.18.21_gki/build
       with:
         build_request_id: ${{ inputs.build_request_id }}
-        zram_writeback_enable: ${{ inputs.zram_writeback_enable }}
+        self_config: ${{ inputs.self_config }}
         hmbird_cpuperf_fix: ${{ inputs.hmbird_cpuperf_fix }}
-        ntsync_enable: ${{ inputs.ntsync_enable }}
+        zram_writeback_enable: ${{ inputs.zram_writeback_enable }}
+        zram_default_algorithm: ${{ inputs.zram_default_algorithm }}
+        zram_size_gib: ${{ inputs.zram_size_gib }}
+        ksu_type: ${{ inputs.ksu_type }}
         susfs_enable: ${{ inputs.susfs_enable }}
         nomount_enable: ${{ inputs.nomount_enable }}
         kpm_enable: ${{ inputs.kpm_enable }}
         lz4_enable: ${{ inputs.lz4_enable }}
         unicode_enable: ${{ inputs.unicode_enable }}
+        bbr_enable: ${{ inputs.bbr_enable }}
+        droidspaces_enable: ${{ inputs.droidspaces_enable }}
+        ntsync_enable: ${{ inputs.ntsync_enable }}
         better_net: ${{ inputs.better_net }}
         adios_enable: ${{ inputs.adios_enable }}
         rekernel_enable: ${{ inputs.rekernel_enable }}
         baseband_guard: ${{ inputs.baseband_guard }}
-        self_config: ${{ inputs.self_config }}
-        ksu_type: ${{ inputs.ksu_type }}
-        zram_default_algorithm: ${{ inputs.zram_default_algorithm }}
-        zram_size_gib: ${{ inputs.zram_size_gib }}
-        bbr_enable: ${{ inputs.bbr_enable }}
-        droidspaces_enable: ${{ inputs.droidspaces_enable }}
-        blacklist_modules: ${{ inputs.blacklist_modules }}
-        build_date: ${{ inputs.build_date }}
         kernel_suffix: ${{ inputs.kernel_suffix }}
-        fast_build: ${{ inputs.fast_build }}
-        validation_only: ${{ inputs.validation_only }}
+        build_date: ${{ inputs.build_date }}
+        blacklist_modules: ${{ inputs.blacklist_modules }}
         artifact_token: ${{ secrets.BUILD_DIAGNOSTICS_TOKEN }}
         signing_key: ${{ secrets.NM_BINDING_PRIVATE_KEY }}
         nomount_source_key: ${{ secrets.NM_SUITE_SOURCE_KEY }}
@@ -199,7 +188,7 @@ jobs:
         kowsu_source_key: ${{ secrets.KOWSU_SOURCE_KEY }}
     - name: Save private encrypted build diagnostics
       if: ${{ always() && (steps.pipeline.outcome == 'success' || steps.pipeline.outcome == 'failure' || steps.pipeline.outcome
-        == 'cancelled') && !inputs.validation_only }}
+        == 'cancelled') }}
       shell: bash
       run: python3 "$GITHUB_WORKSPACE/ci/run_pipeline_step.py" --publish-diagnostics
       env:
