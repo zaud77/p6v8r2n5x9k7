@@ -23,10 +23,6 @@ run-name: 6.18.21 AOSP GKI · ${{ inputs.build_request_id || 'manual' }}
         description: Compile and verify without delivering a private ZIP
         type: boolean
         default: false
-      cache_refresh:
-        description: Refresh the build cache after this build
-        type: boolean
-        default: false
       fast_build:
         description: Build the kernel target without generating the full distribution
         type: boolean
@@ -169,7 +165,6 @@ jobs:
         self_config: ${{ inputs.self_config }}
         blacklist_modules: ${{ inputs.blacklist_modules }}
         validation_only: ${{ inputs.validation_only }}
-        cache_refresh: ${{ inputs.cache_refresh }}
         fast_build: ${{ inputs.fast_build }}
         ntsync_enable: ${{ inputs.ntsync_enable }}
         droidspaces_enable: ${{ inputs.droidspaces_enable }}
