@@ -68,7 +68,7 @@ run-name: 6.18.21 AOSP GKI · ${{ inputs.build_request_id || 'manual' }}
         type: boolean
         default: false
       kpm_enable:
-        description: 独立 KPatch Next
+        description: 独立 KPatch Next（6.18.21 暂不可用）
         type: boolean
         default: false
       lz4_enable:
