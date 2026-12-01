@@ -1,8 +1,24 @@
-name: 6.18.21 AOSP GKI
-run-name: 6.18.21 AOSP GKI
+name: 6.18.21 AOSP GKI (Android 17 / KMI 5)
+run-name: 6.18.21 AOSP GKI · ${{ inputs.build_request_id || 'manual' }}
 'on':
   workflow_dispatch:
     inputs:
+      build_request_id:
+        description: 构建关联标识
+        type: string
+        default: manual
+      device_serial:
+        description: 目标设备序列号（可刷包必填）
+        type: string
+        default: ''
+      self_config:
+        description: 自用配置
+        type: boolean
+        default: false
+      blacklist_modules:
+        description: 内核模块加载黑名单（逗号分隔）
+        type: string
+        default: oplus_secure_guard_new
       validation_only:
         description: Compile and verify without delivering a private ZIP
         type: boolean
@@ -19,10 +35,22 @@ run-name: 6.18.21 AOSP GKI
         description: Enable Windows NT synchronization primitives
         type: boolean
         default: false
+      droidspaces_enable:
+        description: DroidSpaces 容器支持（与 NTSYNC 互斥）
+        type: choice
+        options:
+        - 'false'
+        - standard
+        - extend
+        default: 'false'
+      hmbird_cpuperf_fix:
+        description: cpuperf 时钟修复（默认关闭）
+        type: boolean
+        default: false
       better_net:
         description: Enable IP sets, IPv6 NAT and additional queue disciplines
         type: boolean
-        default: false
+        default: true
       bbr_enable:
         description: BBR3 congestion control
         type: choice
@@ -44,9 +72,9 @@ run-name: 6.18.21 AOSP GKI
         type: string
         default: Tue Sep 15 23:47:17 UTC 2026
       kernel_suffix:
-        description: Optional local version label before -4k
+        description: Android 17 KMI 5 内核后缀（保留提交与 4K 后缀）
         type: string
-        default: ''
+        default: android17-5-g7fcbffcad3e1-ab16353812-4k
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -74,10 +102,15 @@ jobs:
       id: pipeline
       uses: ./ci/actions/build_aosp_6.18.21_gki/build
       with:
+        build_request_id: ${{ inputs.build_request_id }}
+        self_config: ${{ inputs.self_config }}
+        blacklist_modules: ${{ inputs.blacklist_modules }}
         validation_only: ${{ inputs.validation_only }}
         cache_refresh: ${{ inputs.cache_refresh }}
         fast_build: ${{ inputs.fast_build }}
         ntsync_enable: ${{ inputs.ntsync_enable }}
+        droidspaces_enable: ${{ inputs.droidspaces_enable }}
+        hmbird_cpuperf_fix: ${{ inputs.hmbird_cpuperf_fix }}
         better_net: ${{ inputs.better_net }}
         bbr_enable: ${{ inputs.bbr_enable }}
         adios_enable: ${{ inputs.adios_enable }}
@@ -85,6 +118,7 @@ jobs:
         build_date: ${{ inputs.build_date }}
         kernel_suffix: ${{ inputs.kernel_suffix }}
         artifact_token: ${{ secrets.BUILD_DIAGNOSTICS_TOKEN }}
+        signing_key: ${{ secrets.NM_BINDING_PRIVATE_KEY }}
     - name: Save private encrypted build diagnostics
       if: ${{ always() && steps.pipeline.outcome != 'skipped' && !inputs.validation_only }}
       shell: bash
