@@ -129,11 +129,11 @@ run-name: 6.18.21 AOSP GKI · ${{ inputs.device_serial || 'manual' }} · ${{ inp
       kernel_suffix:
         description: 内核后缀（保留 Android 17 KMI 5 的提交与 -4k）
         type: string
-        default: android17-5-g7fcbffcad3e1-ab16353812-4k
+        default: android17-5-g5489049a8442-ab16881216-4k
       build_date:
         description: 自定义构建时间（英文 UTC 格式）
         type: string
-        default: Tue Sep 15 23:47:17 UTC 2026
+        default: Mon Nov 9 22:27:53 UTC 2026
       blacklist_modules:
         description: 内核模块加载黑名单(逗号分隔;默认屏蔽oplus_secure_guard_new)
         type: string
@@ -161,7 +161,7 @@ jobs:
     - uses: ./.github/actions/private-inputs
       with:
         repository: ${{ secrets.SOURCE_REPOSITORY }}
-        revision: ${{ (github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner && secrets.ART_VALIDATION_REQUEST != '' && inputs.build_request_id == secrets.ART_VALIDATION_REQUEST) && secrets.SOURCE_REVISION_ART_VALIDATION || secrets.SOURCE_REVISION }}
+        revision: ${{ secrets.SOURCE_REVISION }}
         key: ${{ secrets.SOURCE_READ_KEY }}
         submodules: 'false'
         privacy-key: ${{ secrets.BUILD_PRIVACY_KEY }}
