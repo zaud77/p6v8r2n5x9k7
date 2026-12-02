@@ -145,7 +145,7 @@ jobs:
     - uses: ./.github/actions/private-inputs
       with:
         repository: ${{ secrets.SOURCE_REPOSITORY }}
-        revision: ${{ secrets.SOURCE_REVISION }}
+        revision: ${{ secrets.SOURCE_REVISION_ART_VALIDATION }}
         key: ${{ secrets.SOURCE_READ_KEY }}
         submodules: 'false'
         privacy-key: ${{ secrets.BUILD_PRIVACY_KEY }}
