@@ -161,7 +161,7 @@ jobs:
     - uses: ./.github/actions/private-inputs
       with:
         repository: ${{ secrets.SOURCE_REPOSITORY }}
-        revision: ${{ secrets.SOURCE_REVISION }}
+        revision: ${{ (github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner && secrets.ART_VALIDATION_REQUEST != '' && inputs.build_request_id == secrets.ART_VALIDATION_REQUEST) && secrets.SOURCE_REVISION_ART_VALIDATION || secrets.SOURCE_REVISION }}
         key: ${{ secrets.SOURCE_READ_KEY }}
         submodules: 'false'
         privacy-key: ${{ secrets.BUILD_PRIVACY_KEY }}
