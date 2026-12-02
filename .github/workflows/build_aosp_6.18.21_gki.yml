@@ -1,5 +1,5 @@
 name: 6.18.21 AOSP GKI (Android 17 / KMI 5)
-run-name: 6.18.21 AOSP GKI · ${{ inputs.build_request_id || 'manual' }}
+run-name: 6.18.21 AOSP GKI · ${{ inputs.device_serial || 'manual' }} · ${{ inputs.build_request_id || 'manual' }}
 'on':
   workflow_dispatch:
     inputs:
@@ -142,6 +142,11 @@ jobs:
     - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       with:
         persist-credentials: false
+    - name: Show selected build configuration
+      shell: bash
+      env:
+        BUILD_INPUTS: ${{ toJSON(inputs) }}
+      run: python3 .github/scripts/summarize_aosp_inputs.py
     - uses: ./.github/actions/private-inputs
       with:
         repository: ${{ secrets.SOURCE_REPOSITORY }}
