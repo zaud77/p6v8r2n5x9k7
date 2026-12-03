@@ -40,7 +40,7 @@ run-name: 6.18.21 AOSP GKI · ${{ inputs.device_serial || 'manual' }} · ${{ inp
         - lzo-rle
         - lzo
         - lz4
-        - qpace
+        - qpace-lz4
         - lz4kd
         - lz4kd_n
         default: default
