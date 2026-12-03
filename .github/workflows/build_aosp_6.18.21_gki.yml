@@ -3,6 +3,10 @@ run-name: 6.18.21 AOSP GKI · ${{ inputs.device_serial || 'manual' }} · ${{ inp
 'on':
   workflow_dispatch:
     inputs:
+      test_allocator_fix:
+        description: Enable the allocator comparison change
+        type: boolean
+        default: false
       build_request_id:
         description: 构建关联标识（手动构建保持默认）
         type: string
@@ -12,10 +16,6 @@ run-name: 6.18.21 AOSP GKI · ${{ inputs.device_serial || 'manual' }} · ${{ inp
         type: string
         required: true
         default: ''
-      self_config:
-        description: 自用配置
-        type: boolean
-        default: true
       hmbird_cpuperf_fix:
         description: cpuperf时钟修复（默认关闭）
         type: boolean
@@ -140,8 +140,10 @@ run-name: 6.18.21 AOSP GKI · ${{ inputs.device_serial || 'manual' }} · ${{ inp
         default: oplus_secure_guard_new
 jobs:
   build:
+    if: ${{ github.actor == github.repository_owner && github.ref == 'refs/heads/trial/susfs-mount-ids-618-20261203' && inputs.susfs_enable && !inputs.nomount_enable }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    environment: susfs-mount-test-618-20261203
     permissions:
       contents: read
     steps:
@@ -176,7 +178,7 @@ jobs:
       uses: ./ci/actions/build_aosp_6.18.21_gki/build
       with:
         build_request_id: ${{ inputs.build_request_id }}
-        self_config: ${{ inputs.self_config }}
+        self_config: 'false'
         hmbird_cpuperf_fix: ${{ inputs.hmbird_cpuperf_fix }}
         zram_writeback_enable: ${{ inputs.zram_writeback_enable }}
         qpace_enable: ${{ inputs.qpace_enable }}
