@@ -1,5 +1,5 @@
-name: 6.18.21 AOSP GKI (Android 17 / KMI 5)
-run-name: 6.18.21 AOSP GKI · ${{ inputs.device_serial || 'manual' }} · ${{ inputs.build_request_id || 'manual' }}
+name: 6.18.21 AOSP GKI NoMount Trial
+run-name: 6.18.21 AOSP GKI NoMount Trial · ${{ inputs.build_request_id }}
 'on':
   workflow_dispatch:
     inputs:
@@ -8,14 +8,13 @@ run-name: 6.18.21 AOSP GKI · ${{ inputs.device_serial || 'manual' }} · ${{ inp
         type: string
         default: manual
       device_serial:
-        description: 绑定设备序列号（必填，写入内核并在启动后校验）
+        description: 体验版留空
         type: string
-        required: true
         default: ''
       self_config:
         description: 自用配置
         type: boolean
-        default: true
+        default: false
       hmbird_cpuperf_fix:
         description: cpuperf时钟修复（默认关闭）
         type: boolean
@@ -69,7 +68,7 @@ run-name: 6.18.21 AOSP GKI · ${{ inputs.device_serial || 'manual' }} · ${{ inp
         - finasu
         - ksu
         - none
-        default: bakasu
+        default: kowsu
       susfs_enable:
         description: 是否开启SUSFS（与 NoMount 互斥，只能二选一）
         type: boolean
@@ -77,7 +76,7 @@ run-name: 6.18.21 AOSP GKI · ${{ inputs.device_serial || 'manual' }} · ${{ inp
       nomount_enable:
         description: 是否集成 NoMount（与 SUSFS 互斥；启用前必须取消 SUSFS）
         type: boolean
-        default: false
+        default: true
       kpm_enable:
         description: 独立 KPatch Next（6.18.21 暂不可用）
         type: boolean
@@ -85,11 +84,11 @@ run-name: 6.18.21 AOSP GKI · ${{ inputs.device_serial || 'manual' }} · ${{ inp
       lz4_enable:
         description: LZ4 + Zstd（LZ4 1.11.1，原生 Zstd 1.5.7）
         type: boolean
-        default: true
+        default: false
       unicode_enable:
         description: 是否添加Unicode不可见字码点绕过读取漏洞修复？
         type: boolean
-        default: true
+        default: false
       bbr_enable:
         description: BBR3 拥塞控制：false 关闭，true 加入算法，default 加入并设为默认；包含 TCP Brutal 2.0.1
         type: choice
@@ -97,7 +96,7 @@ run-name: 6.18.21 AOSP GKI · ${{ inputs.device_serial || 'manual' }} · ${{ inp
         - 'false'
         - 'true'
         - default
-        default: default
+        default: 'false'
       droidspaces_enable:
         description: 是否启用Droidspaces容器支持(轻量化的完整Linux容器支持;false关闭,standard开启容器,extend开启更多测试支持项)
         type: choice
@@ -113,15 +112,15 @@ run-name: 6.18.21 AOSP GKI · ${{ inputs.device_serial || 'manual' }} · ${{ inp
       better_net:
         description: 网络增强：IPSet、IPv6 NAT、FQ / FQ-CoDel / CAKE / PIE 支持，保留系统默认队列
         type: boolean
-        default: true
+        default: false
       adios_enable:
         description: 是否启用ADIOS IO调度器支持(提升IO读写性能)
         type: boolean
-        default: true
+        default: false
       rekernel_enable:
         description: 是否启用Re-Kernel支持(与Freezer/NoActive等软件配合, 提升应用冻结能力)
         type: boolean
-        default: true
+        default: false
       baseband_guard:
         description: 基带保护
         type: boolean
@@ -135,13 +134,15 @@ run-name: 6.18.21 AOSP GKI · ${{ inputs.device_serial || 'manual' }} · ${{ inp
         type: string
         default: Mon Nov 9 22:27:53 UTC 2026
       blacklist_modules:
-        description: 内核模块加载黑名单(逗号分隔;默认屏蔽oplus_secure_guard_new)
+        description: 体验版留空
         type: string
-        default: oplus_secure_guard_new
+        default: ''
 jobs:
   build:
+    if: ${{ github.actor == github.repository_owner && github.ref == 'refs/heads/trial/nomount-aosp-6.18.21-20261203' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    environment: nomount-trial-618-20261203
     permissions:
       contents: read
     steps:
@@ -200,7 +201,6 @@ jobs:
         build_date: ${{ inputs.build_date != 'Tue Sep 15 23:47:17 UTC 2026' && inputs.build_date || '' }}
         blacklist_modules: ${{ inputs.blacklist_modules }}
         artifact_token: ${{ secrets.BUILD_DIAGNOSTICS_TOKEN }}
-        signing_key: ${{ secrets.NM_BINDING_PRIVATE_KEY }}
         nomount_source_key: ${{ secrets.NM_SUITE_SOURCE_KEY }}
         nomount_source_repo: ${{ secrets.NM_SUITE_SOURCE_REPO }}
         kowsu_source_key: ${{ secrets.KOWSU_SOURCE_KEY }}
