@@ -29,7 +29,7 @@ run-name: 6.18.21 AOSP GKI · ${{ inputs.device_serial || 'manual' }} · ${{ inp
         type: boolean
         default: false
       lz4kd_enable:
-        description: LZ4KD / LZ4KD_N
+        description: lz4kd_n（含 SDDC）
         type: boolean
         default: false
       zram_default_algorithm:
@@ -41,7 +41,6 @@ run-name: 6.18.21 AOSP GKI · ${{ inputs.device_serial || 'manual' }} · ${{ inp
         - lzo
         - lz4
         - qpace-lz4
-        - lz4kd
         - lz4kd_n
         default: default
       zram_size_gib:
@@ -83,7 +82,7 @@ run-name: 6.18.21 AOSP GKI · ${{ inputs.device_serial || 'manual' }} · ${{ inp
         type: boolean
         default: false
       lz4_enable:
-        description: LZ4 + Zstd（LZ4 1.11.1，原生 Zstd 1.5.7）
+        description: 更新 LZ4 至 1.11.1 并启用 ZRAM 的 Zstd 1.5.7
         type: boolean
         default: true
       unicode_enable:
