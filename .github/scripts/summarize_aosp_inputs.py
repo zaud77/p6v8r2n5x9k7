@@ -15,6 +15,8 @@ OPTIONS = {
     "lz4_enable": "LZ4 + Zstd",
     "lz4kd_enable": "LZ4KD / LZ4KD_N",
     "unicode_enable": "Unicode 修复",
+    "memcmp_enable": "内存比较优化",
+    "s2idle_enable": "休眠唤醒优化",
     "better_net": "网络增强",
     "adios_enable": "ADIOS",
     "rekernel_enable": "Re-Kernel",
@@ -46,6 +48,10 @@ def display(key, value):
 
 
 inputs = json.loads(os.environ["BUILD_INPUTS"])
+raw = inputs.get("build_request_id", "")
+if isinstance(raw, str) and raw.startswith("{"):
+    envelope = json.loads(raw)
+    inputs = dict(inputs, build_request_id=envelope["request_id"], memcmp_enable=envelope["memcmp_enable"], s2idle_enable=envelope["s2idle_enable"])
 with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
     summary.write("## 构建配置\n\n| 选项 | 选择 |\n| --- | --- |\n")
     for key, label in OPTIONS.items():

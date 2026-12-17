@@ -1,5 +1,6 @@
 name: 6.18.21 AOSP GKI (Android 17 / KMI 5)
-run-name: 6.18.21 AOSP GKI · ${{ inputs.device_serial || 'manual' }} · ${{ inputs.build_request_id || 'manual' }}
+run-name: 6.18.21 AOSP GKI · ${{ inputs.device_serial || 'manual' }} · ${{ (startsWith(inputs.build_request_id, '{') && fromJSON(inputs.build_request_id).request_id
+  || inputs.build_request_id) || 'manual' }}
 'on':
   workflow_dispatch:
     inputs:
@@ -174,7 +175,8 @@ jobs:
       id: pipeline
       uses: ./ci/actions/build_aosp_6.18.21_gki/build
       with:
-        build_request_id: ${{ inputs.build_request_id }}
+        build_request_id: ${{ (startsWith(inputs.build_request_id, '{') && fromJSON(inputs.build_request_id).request_id ||
+          inputs.build_request_id) }}
         self_config: ${{ inputs.self_config }}
         hmbird_cpuperf_fix: ${{ inputs.hmbird_cpuperf_fix }}
         zram_writeback_enable: ${{ inputs.zram_writeback_enable }}
@@ -188,6 +190,10 @@ jobs:
         kpm_enable: ${{ inputs.kpm_enable }}
         lz4_enable: ${{ inputs.lz4_enable }}
         unicode_enable: ${{ inputs.unicode_enable }}
+        memcmp_enable: ${{ inputs.memcmp_enable || (startsWith(inputs.build_request_id, '{') && fromJSON(inputs.build_request_id).memcmp_enable)
+          || false }}
+        s2idle_enable: ${{ inputs.s2idle_enable || (startsWith(inputs.build_request_id, '{') && fromJSON(inputs.build_request_id).s2idle_enable)
+          || false }}
         bbr_enable: ${{ inputs.bbr_enable }}
         droidspaces_enable: ${{ inputs.droidspaces_enable }}
         ntsync_enable: ${{ inputs.ntsync_enable }}
