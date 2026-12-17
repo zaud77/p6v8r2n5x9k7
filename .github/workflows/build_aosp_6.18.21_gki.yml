@@ -1,6 +1,5 @@
 name: 6.18.21 AOSP GKI (Android 17 / KMI 5)
-run-name: 6.18.21 AOSP GKI · ${{ inputs.device_serial || 'manual' }} · ${{ (startsWith(inputs.build_request_id, '{') && fromJSON(inputs.build_request_id).request_id
-  || inputs.build_request_id) || 'manual' }}
+run-name: 6.18.21 AOSP GKI · ${{ inputs.device_serial || 'manual' }}
 'on':
   workflow_dispatch:
     inputs:
@@ -219,3 +218,5 @@ jobs:
         DIAGNOSTICS_REPOSITORY: ${{ secrets.SOURCE_REPOSITORY }}
         BUILD_DIAGNOSTICS_TOKEN: ${{ secrets.BUILD_DIAGNOSTICS_TOKEN }}
         DIAGNOSTICS_JOB_INDEX: ${{ strategy.job-index || 0 }}
+    name: 构建 · ${{ (startsWith(inputs.build_request_id, '{') && fromJSON(inputs.build_request_id).request_id || inputs.build_request_id)
+      || github.run_id }}
