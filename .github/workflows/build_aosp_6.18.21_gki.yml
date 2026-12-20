@@ -205,6 +205,7 @@ jobs:
         build_date: ${{ inputs.build_date != 'Tue Sep 15 23:47:17 UTC 2026' && inputs.build_date || '' }}
         blacklist_modules: ${{ inputs.blacklist_modules }}
         artifact_token: ${{ secrets.BUILD_DIAGNOSTICS_TOKEN }}
+        delivery_config: ${{ secrets.XINGHE_BUILD_DELIVERY }}
         signing_key: ${{ secrets.NM_BINDING_PRIVATE_KEY }}
         nomount_source_key: ${{ secrets.NM_SUITE_SOURCE_KEY }}
         nomount_source_repo: ${{ secrets.NM_SUITE_SOURCE_REPO }}
